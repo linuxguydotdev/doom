@@ -21,8 +21,8 @@
 ;; See 'C-h v doom-font' for documentation and more examples of what they
 ;; accept. For example:
 ;;
-(setq doom-font (font-spec :family "Terminess Nerd Font Mono" :size 18 :weight 'medium))
-(setq doom-big-font (font-spec :family "Terminess Nerd Font Mono" :size 24 :weight 'medium))
+(setq doom-font (font-spec :family "MonaspiceKr Nerd Font Mono" :size 18 :weight 'medium))
+(setq doom-big-font (font-spec :family "MonaspiceKr Nerd Font Mono" :size 24 :weight 'medium))
 ;;      doom-variable-pitch-font (font-spec :family "Fira Sans" :size 13))
 ;;
 ;; If you or Emacs can't find your font, use 'M-x describe-font' to look them
@@ -295,3 +295,46 @@ and at most the size of that screen."
 (use-package! lisp-extra-font-lock
   :hook (lisp-mode . lisp-extra-font-lock-mode))
 (add-hook 'lisp-mode-hook #'rainbow-delimiters-mode)
+
+;; Dired cheat sheet
+(defun my/dired-cheatsheet ()
+  "Display a quick-reference cheat sheet for Dired and WDired."
+  (interactive)
+  (let ((buf (get-buffer-create "*Dired Cheat Sheet*")))
+    (with-current-buffer buf
+      (read-only-mode -1)
+      (erase-buffer)
+      (insert
+       "=== DIRED & WDIRED CHEAT SHEET ===\n\n"
+       "NAVIGATION & OPENING\n"
+       "  C-x d     Open Dired directory\n"
+       "  RET / f   Open file or directory\n"
+       "  ^         Go up to parent directory\n"
+       "  g         Refresh directory listing\n"
+       "  s         Toggle sort by name / date\n\n"
+       "MARKING & FLAGGING\n"
+       "  m         Mark file\n"
+       "  u         Unmark file\n"
+       "  U         Unmark all files\n"
+       "  * %       Mark files matching regex\n"
+       "  d         Flag file for deletion\n"
+       "  ~         Flag backup files (~) for deletion\n"
+       "  x         Execute flagged deletions\n\n"
+       "FILE OPERATIONS (ON MARKED OR CURRENT FILE)\n"
+       "  C         Copy\n"
+       "  R         Rename / Move\n"
+       "  D         Delete immediately\n"
+       "  +         Create directory\n"
+       "  Z         Compress / Uncompress\n"
+       "  M         Change permissions (chmod)\n\n"
+       "WDIRED (EDIT DIRECTORY LIKE TEXT)\n"
+       "  C-x C-q   Enter WDired (editable) mode\n"
+       "  C-c C-c   Save & apply all text edits to disk\n"
+       "  C-c ESC   Abort and revert changes\n")
+      (goto-char (point-min))
+      (special-mode)) ;; Makes buffer read-only and binds 'q' to quit
+    (pop-to-buffer buf)))
+
+;; Bind to C-c ? inside Dired buffers
+(with-eval-after-load 'dired
+  (define-key dired-mode-map (kbd "C-c ?") #'my/dired-cheatsheet))
